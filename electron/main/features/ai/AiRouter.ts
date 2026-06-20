@@ -60,7 +60,7 @@ export class AiRouter {
 		ctx: ClassificationProviderContext,
 		order: string[],
 	): Promise<ClassificationDecision> {
-		logger.info("Starting classification", {
+		logger.debug("Starting classification", {
 			providerOrder: order,
 			mode: ctx.mode,
 			hasApiKey: !!ctx.apiKey,
@@ -71,7 +71,7 @@ export class AiRouter {
 		});
 
 		if (ctx.mode === "off") {
-			logger.info("Classification skipped: mode is off");
+			logger.debug("Classification skipped: mode is off");
 			return { ok: false, providerId: null, result: null, attempts: [] };
 		}
 
@@ -108,7 +108,7 @@ export class AiRouter {
 			}
 
 			if (!availability.available) {
-				logger.info("Provider not available", {
+				logger.debug("Provider not available", {
 					providerId: id,
 					reason: availability.reason,
 				});
@@ -121,7 +121,7 @@ export class AiRouter {
 				continue;
 			}
 
-			logger.info("Trying provider", { providerId: id });
+			logger.debug("Trying provider", { providerId: id });
 			const started = performance.now();
 			try {
 				const result = await provider.classify(input, ctx);
@@ -134,7 +134,7 @@ export class AiRouter {
 						latencyMs,
 						error: null,
 					});
-					logger.info("Classification succeeded", {
+					logger.debug("Classification succeeded", {
 						providerId: id,
 						latencyMs,
 						category: result.category,
@@ -145,7 +145,7 @@ export class AiRouter {
 					return { ok: true, providerId: id, result, attempts };
 				}
 
-				logger.info("Provider returned null (fallback to next)", {
+				logger.debug("Provider returned null (fallback to next)", {
 					providerId: id,
 					latencyMs,
 				});

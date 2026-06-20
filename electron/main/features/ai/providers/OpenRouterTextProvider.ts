@@ -92,7 +92,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 
 		const ocrText = (input.ocrText ?? "").trim().slice(0, OCR_MAX_CHARS);
 
-		logger.info("Text provider starting classification", {
+		logger.debug("Text provider starting classification", {
 			hasContext: !!input.context,
 			hasOcrText: ocrText.length > 0,
 			ocrTextLength: ocrText.length,
@@ -103,7 +103,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 		});
 
 		if (!input.context && ocrText.length === 0) {
-			logger.info("Text provider: no context and no OCR, returning null");
+			logger.debug("Text provider: no context and no OCR, returning null");
 			return null;
 		}
 
@@ -138,7 +138,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 			{ maxTokens: 900, temperature: 0, model: ctx.cloudModel ?? undefined },
 		);
 
-		logger.info("Text provider stage1 result", {
+		logger.debug("Text provider stage1 result", {
 			category: stage1.category,
 			confidence: stage1.confidence,
 			addictionTriage: {
@@ -161,7 +161,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 				stage1.addiction_triage.tracking_enabled &&
 				stage1.addiction_triage.candidates.length > 0,
 		};
-		logger.info("Text provider fallback check", fallbackCheck);
+		logger.debug("Text provider fallback check", fallbackCheck);
 
 		if (
 			shouldFallbackToVision({
@@ -172,7 +172,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 				hasAddictions: addictions.length > 0,
 			})
 		) {
-			logger.info(
+			logger.debug(
 				"Text provider falling back to vision for addiction detection",
 			);
 			return null;
@@ -184,7 +184,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 
 		const addictionCandidate = extractAddictionCandidate(stage1, addictions);
 
-		logger.info("Text provider extracted addiction candidate", {
+		logger.debug("Text provider extracted addiction candidate", {
 			candidate: addictionCandidate,
 			rawCandidates: stage1.addiction_triage.candidates.map((c) => ({
 				addictionId: c.addiction_id,
@@ -207,7 +207,7 @@ export const openRouterTextProvider: ClassificationProvider = {
 			addiction_prompt: addictionCandidate?.prompt ?? null,
 		};
 
-		logger.info("Text provider returning result", {
+		logger.debug("Text provider returning result", {
 			category: result.category,
 			addictionCandidate: result.addiction_candidate,
 			addictionConfidence: result.addiction_confidence,
