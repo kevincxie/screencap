@@ -205,6 +205,7 @@ Fallback strategy:
 - **macOS only** - Uses macOS-specific APIs (System Events, AppleScript, Vision)
 - **Native modules** - sharp/better-sqlite3 require rebuild for Electron vs Node
 - **Permissions** - Screen Recording required; Accessibility optional; Automation optional for browser/media enrichment, not foreground app/window tracking
+- **Local LLM JSON** - `LocalOpenAIProvider` uses OpenAI-compatible `response_format.type: "json_schema"` for test/classification; LM Studio supports this path, while `json_object` may not
 - **Database**: `~/Library/Application Support/Screencap/screencap.db`
 - **Screenshots**: `~/Library/Application Support/Screencap/screenshots/`
 - **Swift helpers** must exist at `build/ocr/screencap-ocr` and `build/foreground/screencap-foreground` for dev (`npm run build:helpers`)
