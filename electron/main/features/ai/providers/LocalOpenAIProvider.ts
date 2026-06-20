@@ -13,6 +13,7 @@ import {
 	ClassificationStage1Schema,
 } from "../../llm/schemas";
 import type { ClassificationProvider, ProviderAvailability } from "../types";
+import { assertLoopbackBaseUrl, isLoopbackBaseUrl } from "./LocalEndpoint";
 
 const OCR_MAX_CHARS = 12_000;
 const FALLBACK_CONFIDENCE_THRESHOLD = 0.55;
@@ -32,6 +33,7 @@ function normalizeBaseUrl(baseUrl: string): string {
 }
 
 function buildChatCompletionsUrl(baseUrl: string): string {
+	assertLoopbackBaseUrl(baseUrl);
 	const base = normalizeBaseUrl(baseUrl);
 	if (base.endsWith("/chat/completions")) return base;
 	return `${base}/chat/completions`;
@@ -73,6 +75,7 @@ async function callLocalOpenAi<T>(
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),
+			redirect: "error",
 			signal: controller.signal,
 		});
 	} finally {
@@ -144,6 +147,12 @@ export const localOpenAiProvider: ClassificationProvider = {
 			return { available: false, reason: "No local base URL configured" };
 		if (!ctx.localModel)
 			return { available: false, reason: "No local model configured" };
+		if (!isLoopbackBaseUrl(ctx.localBaseUrl)) {
+			return {
+				available: false,
+				reason: "Local LLM base URL must use localhost, 127.0.0.0/8, or ::1",
+			};
+		}
 		return { available: true, reason: null };
 	},
 
