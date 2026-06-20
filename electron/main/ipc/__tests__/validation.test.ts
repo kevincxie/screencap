@@ -23,6 +23,7 @@ const VALID_SETTINGS: Settings = {
 	localLlmModel: "llama3.2",
 	autoDetectProgress: true,
 	showDominantWebsites: false,
+	offlineMode: false,
 };
 
 describe("ipcSetSettingsArgs", () => {
