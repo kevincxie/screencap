@@ -66,7 +66,7 @@ describe("SettingsStore", () => {
 		expect(reread.apiKey).toBe("secret");
 	});
 
-	it("stores apiKey in plaintext when safeStorage is unavailable", async () => {
+	it("does not persist apiKey when safeStorage is unavailable", async () => {
 		encryptionAvailable = false;
 
 		const { getSettings, invalidateCache, setSettings } = await import(
@@ -80,11 +80,11 @@ describe("SettingsStore", () => {
 			readFileSync(`${userDataDir}/settings.json`, "utf8"),
 		) as { apiKey: string | null };
 
-		expect(raw.apiKey).toBe("secret");
+		expect(raw.apiKey).toBeNull();
 		expect(encryptString).not.toHaveBeenCalled();
 
 		invalidateCache();
 		const reread = getSettings();
-		expect(reread.apiKey).toBe("secret");
+		expect(reread.apiKey).toBeNull();
 	});
 });

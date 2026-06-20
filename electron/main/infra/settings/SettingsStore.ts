@@ -136,13 +136,18 @@ function isEncryptionAvailable(): boolean {
 }
 
 function encryptApiKey(apiKey: string | null): string | null {
-	if (!apiKey || !isEncryptionAvailable()) return apiKey;
+	if (!apiKey) return null;
+	if (!isEncryptionAvailable()) {
+		logger.warn("Refusing to persist API key without safeStorage encryption");
+		return null;
+	}
 	const encrypted = safeStorage.encryptString(apiKey);
 	return encrypted.toString("base64");
 }
 
 function decryptApiKey(encrypted: string | null): string | null {
-	if (!encrypted || !isEncryptionAvailable()) return encrypted;
+	if (!encrypted) return null;
+	if (!isEncryptionAvailable()) return null;
 	try {
 		return safeStorage.decryptString(Buffer.from(encrypted, "base64"));
 	} catch {
