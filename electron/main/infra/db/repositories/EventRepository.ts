@@ -6,6 +6,7 @@ import type {
 } from "../../../../shared/types";
 import { canonicalizeProject } from "../../../features/projects/ProjectNormalizer";
 import { createLogger } from "../../log";
+import { getSafeScreenshotRealPath } from "../../paths";
 import { getDatabase, isDbOpen } from "../connection";
 import { toSnakeCase, transformRow, transformRows } from "../transformers";
 import {
@@ -31,7 +32,16 @@ function safeUnlink(
 ): void {
 	if (!path) return;
 	try {
-		if (existsSync(path)) unlinkSync(path);
+		if (!existsSync(path)) return;
+		const realPath = getSafeScreenshotRealPath(path);
+		if (!realPath) {
+			logger.warn(`Refusing to delete ${context.kind} outside screenshots`, {
+				id: context.id,
+				path,
+			});
+			return;
+		}
+		unlinkSync(realPath);
 	} catch {
 		logger.warn(`Failed to delete ${context.kind} file`, {
 			id: context.id,

@@ -4,6 +4,7 @@ import {
 	listHqCleanupCandidates,
 } from "../../infra/db/repositories/EventRepository";
 import { createLogger } from "../../infra/log";
+import { getSafeScreenshotRealPath } from "../../infra/paths";
 
 const logger = createLogger({ scope: "HqRetention" });
 
@@ -37,10 +38,16 @@ function hqPathFromOriginal(originalPath: string): string | null {
 
 function safeUnlinkHq(hqPath: string): boolean {
 	try {
-		if (existsSync(hqPath)) {
-			unlinkSync(hqPath);
-			return true;
+		if (!existsSync(hqPath)) return false;
+		const realPath = getSafeScreenshotRealPath(hqPath);
+		if (!realPath) {
+			logger.warn("Refusing to delete HQ file outside screenshots", {
+				path: hqPath,
+			});
+			return false;
 		}
+		unlinkSync(realPath);
+		return true;
 	} catch {}
 	return false;
 }

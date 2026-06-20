@@ -8,3 +8,4 @@ export {
 	getTempCapturesDir,
 	getThumbnailsDir,
 } from "./paths";
+export { getSafeScreenshotRealPath } from "./safePaths";
