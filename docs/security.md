@@ -89,9 +89,15 @@ If you introduce new resource types (e.g., additional network endpoints), update
 Favicon fetching is a controlled network surface.
 
 - **Protocol allowlist**: only `http(s)` URLs are fetched.
-- **Local/private network blocking**: requests to `localhost` and common private IPv4 ranges are rejected.
+- **Offline mode**: favicon fetching is disabled when offline mode is enabled.
+- **Local/private network blocking**: hostnames are resolved before each fetch, and localhost, private/link-local/reserved IPv4 ranges, ULA/link-local IPv6 ranges, and IPv4-mapped loopback/private IPv6 addresses are rejected.
+- **Redirect handling**: redirects are followed only up to a small cap, and each `Location` target is re-validated before it is fetched.
 - **Timeouts**: requests are aborted after a small fixed timeout.
 - **Size limits**: HTML discovery responses are size-capped; icon downloads are size-capped.
+
+Redirect mechanism: `net.request` (Electron's `ClientRequest` API) is used with `redirect: "manual"`. When the server returns a 3xx, Electron fires a `redirect` event with the `Location` URL. `followRedirect()` is deliberately not called, which cancels the request. The code then runs the captured `Location` through the full async DNS/private-IP validation before issuing a fresh request to the validated URL. This is distinct from `net.fetch` with `redirect: "manual"`, which throws `"Redirect was cancelled"` and never exposes the `Location`.
+
+Known residual: the DNS blocklist check happens before Chromium's network stack performs its own TCP connection. A malicious low-TTL hostname could theoretically resolve to a public address during validation and a private address during the actual connection. Fully closing that DNS-rebinding race would require connecting to the validated, pinned IP directly while preserving the original `Host` header and SNI for TLS. The current implementation limits the impact to a blind request whose response must be `image/*` content and is size-capped.
 
 Implementation lives in `electron/main/features/favicons/FaviconService.ts`.
 
@@ -121,4 +127,3 @@ Use this checklist for changes that cross security boundaries.
 - **New network fetching feature**
   - Add timeouts, size caps, and scheme allowlists.
   - Avoid accessing localhost/private ranges unless explicitly required by design.
-
