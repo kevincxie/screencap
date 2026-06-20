@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { WebContents } from "electron";
 import { BrowserWindow, ipcMain, screen } from "electron";
+import { z } from "zod";
 import { isSelfApp } from "../../shared/appIdentity";
 import { runAppleScript, runJxa } from "../features/context/applescript";
 import { createLogger } from "../infra/log";
@@ -40,6 +41,27 @@ const OVERLAY_READY_CHANNEL = "selection-overlay:ready";
 const OVERLAY_HOVER_CHANNEL = "selection-overlay:hover";
 const OVERLAY_HOVER_RESULT_CHANNEL = "selection-overlay:hover-result";
 
+const zSelectionBounds = z
+	.object({
+		x: z.number().finite(),
+		y: z.number().finite(),
+		width: z.number().finite().positive().max(100_000),
+		height: z.number().finite().positive().max(100_000),
+		displayId: z.string().max(100),
+		scaleFactor: z.number().finite().positive().max(100),
+		appBundleId: z.string().max(500).nullable().optional(),
+		appName: z.string().max(500).nullable().optional(),
+		windowTitle: z.string().max(2000).nullable().optional(),
+	})
+	.strict();
+
+const zHoverPoint = z
+	.object({
+		x: z.number().finite(),
+		y: z.number().finite(),
+	})
+	.strict();
+
 let hoverInFlight = false;
 let pendingHoverPoint: { x: number; y: number } | null = null;
 
@@ -73,22 +95,36 @@ function normalizeSelectionBounds(bounds: SelectionBounds): SelectionBounds {
 	};
 }
 
+function isOverlaySender(sender: WebContents): boolean {
+	return (
+		!!overlayWindow &&
+		!overlayWindow.isDestroyed() &&
+		sender.id === overlayWindow.webContents.id
+	);
+}
+
 function setupOverlayIpcHandler(): void {
 	if (ipcMain.listenerCount(OVERLAY_IPC_CHANNEL) === 0) {
-		ipcMain.on(
-			OVERLAY_IPC_CHANNEL,
-			(_event, bounds: SelectionBounds | null) => {
-				if (selectionResolver) {
-					selectionResolver(bounds ? normalizeSelectionBounds(bounds) : null);
-					selectionResolver = null;
-				}
-				hideOverlay();
-			},
-		);
+		ipcMain.on(OVERLAY_IPC_CHANNEL, (event, bounds: SelectionBounds | null) => {
+			if (!isOverlaySender(event.sender)) return;
+			const parsed = zSelectionBounds.nullable().safeParse(bounds);
+			if (!parsed.success) {
+				logger.warn("Invalid selection overlay result payload");
+				return;
+			}
+			if (selectionResolver) {
+				selectionResolver(
+					parsed.data ? normalizeSelectionBounds(parsed.data) : null,
+				);
+				selectionResolver = null;
+			}
+			hideOverlay();
+		});
 	}
 
 	if (ipcMain.listenerCount(OVERLAY_READY_CHANNEL) === 0) {
-		ipcMain.on(OVERLAY_READY_CHANNEL, () => {
+		ipcMain.on(OVERLAY_READY_CHANNEL, (event) => {
+			if (!isOverlaySender(event.sender)) return;
 			if (!overlayWindow || overlayWindow.isDestroyed()) return;
 			if (!pendingInitPayload) return;
 			overlayWindow.webContents.send(
@@ -102,7 +138,10 @@ function setupOverlayIpcHandler(): void {
 		ipcMain.on(
 			OVERLAY_HOVER_CHANNEL,
 			(event, point: { x: number; y: number }) => {
-				pendingHoverPoint = point;
+				if (!isOverlaySender(event.sender)) return;
+				const parsed = zHoverPoint.safeParse(point);
+				if (!parsed.success) return;
+				pendingHoverPoint = parsed.data;
 				if (hoverInFlight) return;
 				processHoverQueue(event.sender);
 			},
