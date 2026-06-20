@@ -244,6 +244,7 @@ export const useAppStore = create<AppState>((set, _get) => ({
 		localLlmModel: "llama3.2",
 		autoDetectProgress: false,
 		showDominantWebsites: false,
+		offlineMode: false,
 	},
 	setSettings: (settings) => set({ settings }),
 	settingsLoaded: false,

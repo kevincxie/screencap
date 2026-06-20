@@ -1,5 +1,6 @@
 import type { EventSummary, PeriodType } from "../../../shared/types";
 import { createLogger } from "../../infra/log";
+import { getSettings } from "../../infra/settings";
 import { callOpenRouterRaw } from "./OpenRouterClient";
 import { buildStoryPrompt } from "./prompts";
 
@@ -27,6 +28,16 @@ export async function generateStory(
 		eventCount: events.length,
 		periodType,
 	});
+
+	const settings = getSettings();
+	if (!settings.llmEnabled || !settings.apiKey || settings.offlineMode) {
+		logger.info("Story generation skipped by settings", {
+			llmEnabled: settings.llmEnabled,
+			hasApiKey: !!settings.apiKey,
+			offlineMode: settings.offlineMode,
+		});
+		return "Unable to generate summary.";
+	}
 
 	const eventSummary = events.map(formatEventLine).join("\n");
 

@@ -317,6 +317,7 @@ export const ipcSetSettingsArgs = z.tuple([
 			localLlmModel: zLimitedString(500),
 			autoDetectProgress: z.boolean(),
 			showDominantWebsites: z.boolean(),
+			offlineMode: z.boolean(),
 		})
 		.strict(),
 ]);

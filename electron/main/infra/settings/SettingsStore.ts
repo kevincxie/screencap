@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS: Settings = {
 	localLlmModel: "llama3.2",
 	autoDetectProgress: false,
 	showDominantWebsites: false,
+	offlineMode: false,
 };
 
 const zNonEmptyString = z.string().min(1);
@@ -119,6 +120,7 @@ const settingsFileSchema: z.ZodType<Settings, z.ZodTypeDef, unknown> = z
 		showDominantWebsites: z
 			.boolean()
 			.catch(DEFAULT_SETTINGS.showDominantWebsites),
+		offlineMode: z.boolean().catch(DEFAULT_SETTINGS.offlineMode),
 	})
 	.strip()
 	.catch(DEFAULT_SETTINGS);
@@ -252,6 +254,10 @@ export function getCaptureInterval(): number {
 
 export function isLlmEnabled(): boolean {
 	return getSettings().llmEnabled;
+}
+
+export function isOfflineMode(): boolean {
+	return getSettings().offlineMode;
 }
 
 export function invalidateCache(): void {

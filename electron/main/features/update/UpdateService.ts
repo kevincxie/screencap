@@ -10,6 +10,7 @@ import { IpcEvents } from "../../../shared/ipc";
 import { setIsQuitting } from "../../app/lifecycle";
 import { setTrayUpdateReady } from "../../app/tray";
 import { createLogger } from "../../infra/log";
+import { isOfflineMode } from "../../infra/settings";
 import { broadcast } from "../../infra/windows";
 
 const logger = createLogger({ scope: "Update" });
@@ -33,6 +34,12 @@ export function initializeUpdater(): void {
 
 	if (!app.isPackaged) {
 		logger.info("Updates disabled in development mode");
+		return;
+	}
+
+	if (isOfflineMode()) {
+		logger.info("Updates disabled in offline mode");
+		setStatus("not_available");
 		return;
 	}
 
@@ -131,6 +138,15 @@ export function checkForUpdates(): void {
 		return;
 	}
 
+	if (isOfflineMode()) {
+		logger.info("Updates disabled in offline mode");
+		updateState({
+			status: "not_available",
+			lastCheckedAt: Date.now(),
+		});
+		return;
+	}
+
 	if (state.status === "checking" || state.status === "downloading") {
 		logger.info("Already checking or downloading");
 		return;
@@ -152,6 +168,11 @@ export function downloadUpdate(): void {
 		return;
 	}
 
+	if (isOfflineMode()) {
+		logger.info("Updates disabled in offline mode");
+		return;
+	}
+
 	if (state.status !== "available") {
 		logger.warn("No update available to download");
 		return;
@@ -169,6 +190,11 @@ export function downloadUpdate(): void {
 export function restartAndInstall(): void {
 	if (!app.isPackaged) {
 		logger.info("Updates disabled in development mode");
+		return;
+	}
+
+	if (isOfflineMode()) {
+		logger.info("Updates disabled in offline mode");
 		return;
 	}
 

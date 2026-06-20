@@ -104,12 +104,13 @@ export function SettingsView() {
 
 	const handleSaveCloudLlm = async () => {
 		const nextCloudModel = cloudModel.trim() || "openai/gpt-5";
-		const nextApiKey = apiKey.trim() ? apiKey : settings.apiKey;
+		const nextApiKey = apiKey.trim() || null;
 		await saveSettings({
 			...settings,
 			apiKey: nextApiKey,
 			cloudLlmModel: nextCloudModel,
 		});
+		setApiKey(nextApiKey ?? "");
 		setTestResult(null);
 	};
 
@@ -118,7 +119,7 @@ export function SettingsView() {
 
 		await saveSettings({
 			...settings,
-			apiKey,
+			apiKey: apiKey.trim() || null,
 			cloudLlmModel: cloudModel.trim() || "openai/gpt-5",
 		});
 		setIsTesting(true);

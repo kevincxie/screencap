@@ -198,9 +198,10 @@ export function EndOfDayFlow() {
 	}, [content.sections, eodOpen]);
 
 	const canGenerateSummary = useMemo(() => {
+		if (!settings.llmEnabled || settings.offlineMode) return false;
 		if (!settings.apiKey) return false;
 		return events.some((e) => e.caption && e.category);
-	}, [events, settings.apiKey]);
+	}, [events, settings.apiKey, settings.llmEnabled, settings.offlineMode]);
 
 	const llmEvents = useMemo(
 		() =>

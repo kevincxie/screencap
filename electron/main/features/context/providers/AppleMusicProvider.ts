@@ -1,4 +1,5 @@
 import { createLogger } from "../../../infra/log";
+import { isOfflineMode } from "../../../infra/settings";
 import { isAutomationDenied, runAppleScript } from "../applescript";
 import type {
 	BackgroundContext,
@@ -110,6 +111,8 @@ async function lookupCatalog(
 	trackName: string,
 	artistName: string,
 ): Promise<CatalogLookupResult | null> {
+	if (isOfflineMode()) return null;
+
 	const cacheKey = `${trackName}:::${artistName}`;
 	if (catalogCache.has(cacheKey)) {
 		return catalogCache.get(cacheKey) ?? null;

@@ -148,6 +148,7 @@ export interface Settings {
 	localLlmModel: string;
 	autoDetectProgress: boolean;
 	showDominantWebsites: boolean;
+	offlineMode: boolean;
 }
 
 export interface ProjectRepo {

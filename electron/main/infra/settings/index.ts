@@ -4,5 +4,6 @@ export {
 	getSettings,
 	invalidateCache,
 	isLlmEnabled,
+	isOfflineMode,
 	setSettings,
 } from "./SettingsStore";

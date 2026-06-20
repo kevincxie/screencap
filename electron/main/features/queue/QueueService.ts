@@ -87,8 +87,8 @@ function buildProviderContext(
 
 	return {
 		mode: settings.llmEnabled ? "hybrid" : "off",
-		apiKey: settings.apiKey,
-		allowVisionUploads: settings.allowVisionUploads,
+		apiKey: settings.offlineMode ? null : settings.apiKey,
+		allowVisionUploads: !settings.offlineMode && settings.allowVisionUploads,
 		cloudModel,
 		localBaseUrl,
 		localModel,

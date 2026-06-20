@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { createLogger } from "../../infra/log";
-import { getApiKey } from "../../infra/settings";
+import { getApiKey, isOfflineMode } from "../../infra/settings";
 
 const logger = createLogger({ scope: "LLMClient" });
 
@@ -124,6 +124,10 @@ export async function callOpenRouter<T>(
 	schema: z.ZodType<T>,
 	options?: OpenRouterOptions,
 ): Promise<T> {
+	if (isOfflineMode()) {
+		throw new Error("Offline mode is enabled");
+	}
+
 	const apiKey = getApiKey();
 	if (!apiKey) {
 		throw new Error("API key not configured");
@@ -194,6 +198,10 @@ export async function callOpenRouterRaw(
 	messages: unknown[],
 	options?: OpenRouterOptions,
 ): Promise<string> {
+	if (isOfflineMode()) {
+		throw new Error("Offline mode is enabled");
+	}
+
 	const apiKey = getApiKey();
 	if (!apiKey) {
 		throw new Error("API key not configured");
@@ -260,6 +268,10 @@ export async function testConnection(model?: string): Promise<{
 	success: boolean;
 	error?: string;
 }> {
+	if (isOfflineMode()) {
+		return { success: false, error: "Offline mode is enabled" };
+	}
+
 	const apiKey = getApiKey();
 	if (!apiKey) {
 		return { success: false, error: "API key not configured" };

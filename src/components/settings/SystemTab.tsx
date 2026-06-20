@@ -436,6 +436,18 @@ export function SystemTab({
 								/>
 							}
 						/>
+						<SettingsRow
+							title="Offline mode"
+							description="Disable non-local network features including updates, favicons, cloud AI, and Apple Music catalog lookups"
+							right={
+								<Switch
+									checked={settings.offlineMode}
+									onCheckedChange={(checked) =>
+										updateSetting("offlineMode", checked)
+									}
+								/>
+							}
+						/>
 					</SettingsRows>
 				</Panel>
 
